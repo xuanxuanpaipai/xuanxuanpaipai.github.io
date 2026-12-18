@@ -17,17 +17,23 @@
     --surface-2:#fffaf2;
     --ink:#2c2117;
     --ink-2:#6f5d4a;
-    --ink-3:#9a8468;
+    --ink-3:#7a6547;
     --line:#e8d9c3;
     --line-strong:#d9bf98;
     --honey:#c07a24;
-    --honey-deep:#9a5f16;
+    --honey-deep:#7d4e0e;
     --honey-soft:#fbeed3;
     --sage:#5f7261;
     --sage-soft:#e6ede3;
     --shadow:0 18px 40px rgba(90,58,16,.14);
+    --shadow-md:0 12px 28px rgba(90,58,16,.18);
     --shadow-sm:0 6px 18px rgba(90,58,16,.10);
     --radius:20px;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:8px;
+    --radius-pill:999px;
+    --paper-dot:radial-gradient(color-mix(in srgb, var(--ink) 5%, transparent) .6px, transparent .8px);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -46,6 +52,7 @@
       --sage:#a8bfa9;
       --sage-soft:#263027;
       --shadow:0 18px 40px rgba(0,0,0,.45);
+      --shadow-md:0 12px 28px rgba(0,0,0,.4);
       --shadow-sm:0 6px 18px rgba(0,0,0,.35);
     }
   }
@@ -59,6 +66,24 @@
   }
   img{display:block;max-width:100%}
   a{color:var(--honey-deep)}
+  /* 键盘焦点：所有可点元素都要看得见焦点框 */
+  :focus-visible{outline:2.5px solid var(--honey-deep);outline-offset:3px;border-radius:6px}
+  /* 日期、年龄、计数用等宽数字，排起来不跳动 */
+  .date-chip,.deck-count,.lb-count,.sheet-count,.timeline .date,.records .r-date,
+  dl.facts dd,.stat .num,.holo-no,.tarot-desc .td-meta,#pending-count,.brand-sub{
+    font-variant-numeric:tabular-nums;
+  }
+  /* 纸纹：档案页与卡片表面铺一层很淡的纸点，细线分隔沿用各处原有边线 */
+  .panel,.env-letter,.deck-card .body,.stat,.pending-item{
+    background-image:var(--paper-dot);
+    background-size:7px 7px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms !important;animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;scroll-behavior:auto !important;
+    }
+  }
   .wrap{max-width:1060px;margin:0 auto;padding:0 20px 56px}
 
   /* ---------- top bar ---------- */
@@ -79,8 +104,9 @@
   .tabs{display:flex;gap:6px;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:5px}
   .tabs button{
     flex:1;border:none;background:transparent;color:var(--ink-2);cursor:pointer;
-    font:inherit;font-size:15px;font-weight:700;padding:10px 6px;border-radius:999px;
-    transition:background .15s ease,color .15s ease;
+    font:inherit;font-size:15px;font-weight:700;padding:10px 6px;border-radius:var(--radius-pill);
+    min-height:44px;
+    transition:background .22s ease-out,color .22s ease-out;
   }
   .tabs button[aria-selected="true"]{background:var(--surface);color:var(--honey-deep);box-shadow:var(--shadow-sm)}
   .tabs button:active{transform:scale(.97)}
@@ -89,8 +115,8 @@
   .page{display:none;padding-top:26px}
   .page.on{display:block}
   @media (prefers-reduced-motion: no-preference){
-    .page.on{animation:pageIn .28s ease both}
-    @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .page.on{animation:pageIn .26s ease-out both}
+    @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
   }
   .page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .page-head h2{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(24px,3.6vw,30px);margin:0;line-height:1.25}
@@ -107,7 +133,7 @@
   }
   .deck-card{
     position:absolute;inset:0;
-    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
     box-shadow:var(--shadow);overflow:hidden;
     display:flex;flex-direction:column;
     transform-origin:50% 100%;
@@ -129,7 +155,13 @@
   .deck-card .body{padding:16px 20px 18px}
   .deck-card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .deck-card h3{font-family:"Noto Serif SC",serif;font-weight:900;font-size:21px;margin:0}
-  .date-chip{flex:none;font-size:12px;font-weight:700;color:var(--honey-deep);background:var(--honey-soft);padding:4px 10px;border-radius:999px}
+  /* 日期签：印刷小标签质感——平底、细框、小圆角，不用彩色胶囊 */
+  .date-chip{
+    flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--honey-deep);background:var(--surface-2);
+    border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:5px 9px;
+  }
   .deck-card p{margin:6px 0 0;font-size:14.5px;color:var(--ink-2)}
   .deck-card.top-card{cursor:grab}
   .deck-card.top-card:active{cursor:grabbing}
@@ -146,9 +178,17 @@
     box-shadow:var(--shadow-sm);
   }
   .deck-btn:active{transform:scale(.94)}
-  .dots{display:flex;gap:7px;align-items:center}
-  .dot{width:8px;height:8px;border-radius:99px;background:var(--line-strong);border:none;padding:0;cursor:pointer;transition:width .18s ease,background .18s ease}
-  .dot.on{background:var(--honey);width:22px}
+  .dots{display:flex;gap:2px;align-items:center}
+  /* 圆点本体保持小，按钮热区撑到 44px 高，点起来不费劲 */
+  .dot{
+    width:24px;height:44px;border:none;padding:0;cursor:pointer;background:transparent;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .dot::after{
+    content:"";width:8px;height:8px;border-radius:99px;background:var(--line-strong);
+    transition:width .22s ease-out,background .22s ease-out;
+  }
+  .dot.on::after{background:var(--honey);width:22px}
   .deck-count{font-size:13px;color:var(--ink-3);min-width:44px;text-align:center}
   .deck-hint{text-align:center;font-size:12.5px;color:var(--ink-3);margin:12px 0 0}
 
@@ -157,7 +197,7 @@
   .upload-btn{
     width:100%;border:none;cursor:pointer;font:inherit;
     background:var(--honey);color:#fff;font-size:16.5px;font-weight:700;
-    padding:15px 18px;border-radius:14px;box-shadow:var(--shadow-sm);
+    padding:15px 18px;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);min-height:44px;
     display:flex;align-items:center;justify-content:center;gap:9px;
   }
   .upload-btn:active{transform:scale(.98)}
@@ -183,7 +223,7 @@
   .pending-panel .pp-sub{font-size:13px;color:var(--ink-2);margin:0 0 12px}
   .pending-item{
     display:flex;gap:12px;align-items:center;
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
     padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow-sm);
   }
   .pending-item .thumb{flex:none;width:52px;height:52px;border-radius:9px;overflow:hidden;background:var(--bg-soft);position:relative}
@@ -197,11 +237,11 @@
   .pending-item .fdate{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12.5px;color:var(--ink-2)}
   .pending-item input[type="date"]{
     font:inherit;font-size:13px;color:var(--ink);
-    background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;padding:4px 7px;max-width:150px;
+    background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:4px 7px;max-width:150px;min-height:44px;
   }
   .pending-del{
     flex:none;border:1px solid var(--line-strong);background:var(--surface);color:#a03a28;
-    font:inherit;font-size:13px;font-weight:700;border-radius:9px;padding:8px 11px;cursor:pointer;
+    font:inherit;font-size:13px;font-weight:700;border-radius:var(--radius-sm);padding:8px 11px;cursor:pointer;min-height:44px;
   }
   .pending-del:active{transform:scale(.95)}
   .lightbox video{max-width:min(92vw,860px);max-height:72vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);background:#111}
@@ -258,7 +298,7 @@
   .letter-lines i:nth-child(3){width:64%;margin:0 auto}
   .dossier.st-letter .env-letter{
     transform:translateY(-47%) scale(1.03);
-    box-shadow:0 30px 54px rgba(90,58,16,.28);
+    box-shadow:var(--shadow);
   }
   .dossier.st-unfold .env-letter{
     top:2%;height:92%;left:2.5%;right:2.5%;
@@ -317,7 +357,7 @@
     position:absolute;left:50%;top:49.5%;z-index:4;width:178px;margin:0;
     transform:translateX(-50%) rotate(-1.6deg);
     background:#fffdf7;padding:8px 8px 7px;border-radius:6px;
-    box-shadow:0 12px 26px rgba(90,58,16,.25);
+    box-shadow:var(--shadow-md);
     transition:opacity .45s ease;
   }
   .env-photo img{width:100%;height:162px;object-fit:cover;object-position:center 22%;border-radius:3px}
@@ -389,7 +429,7 @@
 
   /* ----- 第二页：时间记录折叠分组 ----- */
   .rec-group{
-    border:1px solid var(--line);border-radius:14px;margin-bottom:10px;
+    border:1px solid var(--line);border-radius:var(--radius-md);margin-bottom:10px;
     background:var(--surface-2);overflow:hidden;
   }
   .rec-head{
@@ -401,7 +441,7 @@
   .rec-head .rg-meta{margin-left:auto;font-size:12.5px;color:var(--ink-3);flex:none}
   .rec-head .rg-chev{flex:none;font-size:19px;line-height:1;color:var(--honey-deep);transition:transform .25s ease}
   .rec-group.open .rg-chev{transform:rotate(90deg)}
-  .rec-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s ease}
+  .rec-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease-out}
   .rec-group.open .rec-body{grid-template-rows:1fr}
   .rec-body-in{overflow:hidden;min-height:0}
   .rec-body-in .records{padding:0 16px 8px}
@@ -423,15 +463,15 @@
   .timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
   .timeline .tl-progress{
     position:absolute;left:7px;top:8px;width:2px;height:0;border-radius:2px;
-    background:var(--honey);transition:height .45s ease;
+    background:var(--honey);transition:none;
   }
-  .timeline li{position:relative;padding:0 0 22px 30px;opacity:0;transform:translateX(12px);transition:opacity .5s ease,transform .5s ease}
+  .timeline li{position:relative;padding:0 0 22px 30px;opacity:0;transform:translateY(6px);transition:opacity .3s ease-out,transform .3s ease-out}
   .timeline li.lit{opacity:1;transform:none}
   .timeline li:last-child{padding-bottom:2px}
   .timeline li::before{
     content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;
     background:var(--surface);border:3px solid var(--line-strong);
-    transform:scale(.35);transition:transform .4s ease;
+    transform:scale(.35);transition:transform .3s ease-out,border-color .3s ease-out,background .3s ease-out;
   }
   .timeline li.lit::before{transform:scale(1)}
   .timeline.done li{opacity:1;transform:none;transition:none}
@@ -450,8 +490,9 @@
   /* ---------- 闪卡（真 3D 可旋转 + 抽卡彩带 + 塔罗通用卡背） ---------- */
   .draw-zone{max-width:520px;margin:0 auto;position:relative}
   .tarot-stage{
-    position:relative;padding:14px 12px 16px;overflow:hidden;border-radius:24px;
-    background:radial-gradient(520px 300px at 50% 0%, var(--honey-soft), transparent 70%),var(--bg-soft);
+    position:relative;padding:14px 12px 16px;overflow:hidden;border-radius:var(--radius-lg);
+    background-color:var(--bg-soft);
+    background-image:var(--paper-dot);background-size:7px 7px;
     border:1px solid var(--line);
     touch-action:none;overscroll-behavior:none;
   }
@@ -487,7 +528,7 @@
     transition:transform .5s cubic-bezier(.2,.8,.25,1);
   }
   .tarot-card.sway{transition:transform 2.3s ease-in-out}
-  .tarot-card.dragging{transition:transform .06s linear;will-change:transform}
+  .tarot-card.dragging{transition:none;will-change:transform}
   .tarot-card.animating{transition:transform .95s cubic-bezier(.25,.7,.2,1)}
   /* 卡身只有薄薄一层：正反两面几乎贴在同一个平面上，转到侧面就是一条细线；
      立体感不靠卡变厚，全靠画面内部分层（见下面 .layer 的注释） */
@@ -497,7 +538,8 @@
     box-shadow:0 24px 48px rgba(90,58,16,.30);
     transform-style:preserve-3d;
   }
-  .tarot-front{transform:translateZ(.6px);overflow:hidden;padding:10px;background:linear-gradient(135deg,#f6c453,#f08bb4 22%,#8ec9ee 48%,#9fe8c1 72%,#f6c453);background-size:220% 220%;background-position:50% 50%}
+  /* 普通卡是平实的哑光金边；流动彩虹边只属于炫彩版（见下面 .rainbow 规则） */
+  .tarot-front{transform:translateZ(.6px);overflow:hidden;padding:10px;background:#b08a3e}
   .tarot-inner{position:relative;height:100%;border-radius:11px;background:#181008;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(232,201,138,.65), inset 0 0 0 5px #181008, inset 0 0 0 6px rgba(232,201,138,.4)}
   /* 纵深全在画面里面：卡面是一个平面，照片像一扇凹进去的小窗，窗框 overflow:hidden，
      所有图层严格裁在窗框内，任何角度都不会探出卡面。
@@ -543,7 +585,7 @@
   }
   /* 文字层：四层里最靠前的一层。卡片分三段：顶上标题段（立体标题 + 编号）、中间是图、
      底部是详细说明段；文字都印在卡面上（只离卡面 2px，不算卡身厚度） */
-  .tarot-head{flex:none;padding:11px 13px 10px;background:linear-gradient(180deg,#2a1c0a,#181008);color:#f6ead6;border-radius:11px 11px 0 0}
+  .tarot-head{flex:none;padding:11px 13px 10px;background:#1e1508;color:#f6ead6;border-radius:11px 11px 0 0}
   .tarot-head .th-top{display:flex;align-items:baseline;gap:8px}
   .tarot-head h3{
     font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;margin:0;flex:1;min-width:0;
@@ -577,36 +619,35 @@
   .tb-sub{font-size:11px;letter-spacing:.34em;text-indent:.34em;color:rgba(232,201,138,.78)}
   .tb-stars{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:rgba(232,201,138,.85)}
   /* 卡片第三段（底部）：这张卡的详细说明，和标题段一样属于文字层，印在卡面上 */
-  .tarot-desc{flex:none;padding:9px 13px 11px;background:linear-gradient(180deg,#181008,#241809);border-radius:0 0 11px 11px}
+  .tarot-desc{flex:none;padding:9px 13px 11px;background:#1e1508;border-radius:0 0 11px 11px}
   .tarot-desc .td-meta{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#e8c98a}
   .tarot-desc p{margin:3px 0 0;font-size:12.5px;line-height:1.65;color:rgba(246,234,214,.88)}
   /* 星级：按画面质量定，显示在卡片顶上——金星点亮、暗星垫底 */
   .th-stars{margin-top:3px;font-size:13px;letter-spacing:3px;line-height:1.2;color:rgba(246,234,214,.25)}
-  .th-stars .on{color:#f6c453;text-shadow:0 0 7px rgba(246,196,83,.6)}
+  .th-stars .on{color:#f6c453}
   /* 炫彩版：彩虹标 + 流动彩虹边 + 会变色的镭射光 + 闪光，普通卡没有这些，一眼能分出来 */
   .rainbow-chip{flex:none;font-size:11px;font-weight:900;letter-spacing:.14em;color:#2a1503;padding:3px 9px;border-radius:999px;background:linear-gradient(90deg,#ff5d8f,#ffb84d,#f6e05e,#5dd95d,#4dc9ff,#b45dff,#ff5d8f);background-size:200% 100%;animation:chipFlow 2.4s linear infinite}
   .rainbow-chip[hidden]{display:none}
   @keyframes chipFlow{to{background-position:200% 0}}
-  .tarot-card.rainbow .tarot-front{animation:rbBorder 3.2s linear infinite}
+  .tarot-card.rainbow .tarot-front{background:linear-gradient(135deg,#f6c453,#f08bb4 22%,#8ec9ee 48%,#9fe8c1 72%,#f6c453);background-size:220% 220%;background-position:50% 50%;animation:rbBorder 3.2s linear infinite}
   @keyframes rbBorder{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
   .tarot-card.rainbow .holo-foil{opacity:calc(.5 + var(--foil,0) * .5);animation:rbHue 2.8s linear infinite}
   @keyframes rbHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
   .tarot-card.rainbow .holo-spark{opacity:calc(.3 + var(--foil,0) * .7)}
   /* 框内工具栏：所有按钮（上一张/下一张/再抽一张）都收在旋转框里面、卡片以外，
      不放到框下面去——框下面容易被漏看 */
-  .stage-tools{display:flex;align-items:center;gap:8px;position:relative;z-index:10;margin-bottom:6px}
-  .stage-tools .dots{margin-left:auto}
+  .stage-tools{display:flex;align-items:center;gap:8px;position:relative;z-index:10;margin-bottom:6px;flex-wrap:wrap}
   .stage-tools .draw-btn{margin-left:auto}
   .tbtn{
-    width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);flex:none;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);flex:none;
     background:var(--surface);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;
     display:flex;align-items:center;justify-content:center;font-family:inherit;box-shadow:var(--shadow-sm);
   }
   .tbtn:active{transform:scale(.94)}
   .draw-btn{
     border:none;cursor:pointer;font:inherit;font-weight:700;font-size:14.5px;flex:none;
-    background:var(--honey);color:#fff;padding:10px 16px;border-radius:999px;
-    box-shadow:0 6px 16px rgba(90,58,16,.32);
+    background:var(--honey);color:#fff;padding:10px 16px;border-radius:var(--radius-pill);min-height:44px;
+    box-shadow:var(--shadow-sm);
   }
   .draw-btn:active{transform:scale(.96)}
   .holo-hint{text-align:center;font-size:12.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.7}
@@ -630,7 +671,7 @@
   .lb-cap .lb-sub{color:#cbb99e;font-size:13.5px;margin-top:2px}
   .lb-hint{color:#a58e6f;font-size:12.5px;text-align:center}
   .lb-icon{
-    position:absolute;z-index:2;width:40px;height:40px;border-radius:50%;padding:0;
+    position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;padding:0;
     background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);
     border:1px solid rgba(255,255,255,.16);
     font-size:20px;line-height:1;cursor:pointer;font-family:inherit;
@@ -709,7 +750,7 @@
         </div>
         <div class="env-pocket" aria-hidden="true"><i class="pk-l"></i><i class="pk-r"></i><i class="pk-b"></i></div>
         <figure class="env-photo">
-          <img src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b17fc4617618.jpg" alt="派派正面端坐的全身照：金渐层小猫端坐在书桌上，正对镜头" loading="lazy" decoding="async">
+          <img src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b4b6a9923db1.webp" alt="派派正面端坐的全身照：金渐层小猫端坐在书桌上，正对镜头" loading="lazy" decoding="async">
           <span class="env-badge">AI 画作</span>
           <figcaption>封面照 · 正面端坐全身照 · AI 画作</figcaption>
         </figure>
@@ -732,7 +773,7 @@
             <div class="row"><dt>性别</dt><dd>母猫</dd></div>
             <div class="row"><dt>种族</dt><dd>猫</dd></div>
             <div class="row"><dt>品种</dt><dd>金渐层</dd></div>
-            <div class="row"><dt>年龄</dt><dd id="fact-age">约 5 个半月</dd></div>
+            <div class="row"><dt>年龄</dt><dd id="fact-age">—</dd></div>
             <div class="row"><dt>出生日期</dt><dd>2026年5月30日</dd></div>
             <div class="row"><dt>接回家</dt><dd>2026年7月11日</dd></div>
             <div class="row"><dt>来到家里</dt><dd id="fact-home">—</dd></div>
@@ -740,7 +781,7 @@
           </dl>
         </div>
         <figure class="id-photo">
-          <img src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-0cbc1748a81d.jpg" alt="派派的档案照片：金渐层小猫正脸特写" loading="lazy" decoding="async">
+          <img src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-e640ba509b66.webp" alt="派派的档案照片：金渐层小猫正脸特写" loading="lazy" decoding="async">
           <figcaption class="cap">照片 · 特写</figcaption>
         </figure>
       </div>
@@ -764,7 +805,7 @@
       <div class="rec-group">
         <button type="button" class="rec-head" aria-expanded="false">
           <span class="rg-title">建档与照片</span>
-          <span class="rg-meta">3 条</span>
+          <span class="rg-meta">4 条</span>
           <span class="rg-chev" aria-hidden="true">›</span>
         </button>
         <div class="rec-body"><div class="rec-body-in">
@@ -772,6 +813,7 @@
             <li><span class="r-date">2026.10.28</span><span class="r-ev"><b>填写身份信息。</b>把姓名和照片填进档案，头像照着特写照片定下来——名字早在接回家那天就起好了。</span></li>
             <li><span class="r-date">2026.11.08</span><span class="r-ev"><b>添了一张 AI 画作。</b>坐在过山车车厢里、双爪举高高那张，就是这天来的。</span></li>
             <li><span class="r-date">2026.11.12</span><span class="r-ev"><b>照片墙建成。</b>攒下的 3 张照片全部上墙。</span></li>
+            <li><span class="r-date">2026.12.16</span><span class="r-ev"><b>满 200 天。</b>出生满 200 天，来到家里第 159 天。</span></li>
           </ul>
         </div></div>
       </div>
@@ -839,10 +881,20 @@
         <div class="ev">坐了一回过山车</div>
         <div class="note">照片里的第三张就是这天来的。</div>
       </li>
-      <li class="now">
-        <div class="date">2026年11月12日 · 今天</div>
+      <li>
+        <div class="date">2026年11月12日</div>
         <div class="ev">照片墙建成</div>
-        <div class="note">已经 166 天，约五个半月大。攒下的 3 张照片全部上了墙，以后有新照片继续往这里加。</div>
+        <div class="note">攒下的 3 张照片全部上了墙，以后有新照片继续往这里加。那天出生第 166 天。</div>
+      </li>
+      <li>
+        <div class="date">2026年12月16日</div>
+        <div class="ev">满 200 天</div>
+        <div class="note">出生满 200 天，来到家里第 159 天。</div>
+      </li>
+      <li class="now">
+        <div class="date" id="tl-today-date">今天</div>
+        <div class="ev">今天</div>
+        <div class="note"><span id="tl-age-note">到今天，派派还在一天天长大。</span></div>
       </li>
     </ol>
   </main>
@@ -850,7 +902,7 @@
   <!-- PAGE: FLASHCARDS -->
   <main class="page" id="page-flash" role="tabpanel" aria-label="闪卡">
     <div class="page-head"><h2>闪卡</h2></div>
-    <p class="page-sub">卡片只有薄薄一层，立体都在画面里面：从前到后分了文字、线稿、小猫、背景四层，全藏在卡面里。按住卡片拖着转，四层错开移动，小猫就像浮在画面深处。</p>
+    <p class="page-sub">按住卡片拖动可以转着看，点一下翻到背面。卡面里的照片分了几层，转起来能看出前后，小猫像浮在画面里面。</p>
     <div class="draw-zone">
       <div class="tarot-stage" id="tarot-stage">
         <div class="stage-tools">
@@ -858,7 +910,7 @@
           <button class="tbtn" type="button" id="holo-next" aria-label="下一张闪卡">›</button>
           <div class="dots" id="holo-dots"></div>
           <span class="deck-count" id="holo-count"></span>
-          <button class="draw-btn" type="button" id="draw-btn">✦ 再抽一张</button>
+          <button class="draw-btn" type="button" id="draw-btn">再抽一张</button>
         </div>
         <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
         <div class="tarot-scene" id="tarot-scene" tabindex="0" role="button" aria-label="3D 闪卡：拖动旋转，点按翻面">
@@ -871,13 +923,13 @@
                 </div>
                 <div class="tarot-photo" id="tarot-photo">
                   <div class="layer layer-bg" aria-hidden="true">
-                    <img id="tarot-bg-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-0cbc1748a81d.jpg" alt="" draggable="false" loading="lazy" decoding="async">
+                    <img id="tarot-bg-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-e640ba509b66.webp" alt="" draggable="false" loading="lazy" decoding="async">
                   </div>
                   <div class="layer layer-catshadow" aria-hidden="true">
-                    <img id="tarot-sh-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7f3cb6377e61.webp" alt="" draggable="false" loading="lazy" decoding="async">
+                    <img id="tarot-sh-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-3fbe7c13eb98.webp" alt="" draggable="false" loading="lazy" decoding="async">
                   </div>
                   <div class="layer layer-fg">
-                    <img id="tarot-fg-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7f3cb6377e61.webp" alt="金渐层小猫正脸特写，白底，圆脸大眼睛直视镜头" draggable="false" loading="lazy" decoding="async">
+                    <img id="tarot-fg-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-3fbe7c13eb98.webp" alt="金渐层小猫正脸特写，白底，圆脸大眼睛直视镜头" draggable="false" loading="lazy" decoding="async">
                   </div>
                   <div class="layer layer-line" aria-hidden="true">
                     <img id="tarot-line-a" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-cd0d02a5f4e0.webp" alt="" draggable="false" loading="lazy" decoding="async">
@@ -928,7 +980,7 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片大图查看">
   <button class="lb-icon" type="button" id="lb-close" aria-label="关闭">✕</button>
   <button class="lb-icon" type="button" id="lb-prev" aria-label="上一张">‹</button>
-  <img id="lb-img" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-0cbc1748a81d.jpg" alt="金渐层小猫正脸特写" />
+  <img id="lb-img" src="https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-e640ba509b66.webp" alt="金渐层小猫正脸特写" />
   <video id="lb-video" controls playsinline preload="metadata" style="display:none"></video>
   <button class="lb-icon" type="button" id="lb-next" aria-label="下一张">›</button>
   <div class="lb-cap">
@@ -951,17 +1003,22 @@
   var today = new Date();
   today.setHours(0,0,0,0);
 
-  // 年纪 + 到家天数
+  // 年纪 + 到家天数：年龄按日历从出生日 2026-05-30 实时算，显示「几个月几天」，不写死
   var daysHome = Math.floor((today - HOME) / 86400000) + 1;
   var daysOld = Math.floor((today - BIRTH) / 86400000);
-  var months = daysOld / 30.44;
-  var ageText;
-  if (months < 1) ageText = '约 ' + Math.max(1, Math.round(months * 30)) + ' 天';
-  else {
-    var half = Math.round(months * 2) / 2;
-    var whole = Math.floor(half);
-    ageText = '约 ' + whole + (half - whole === 0.5 ? ' 个半月' : ' 个月');
+  function ageParts(from, to){
+    var m = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+    var anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
+    if (anchor > to) {
+      m--;
+      anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
+    }
+    return { months: m, days: Math.round((to - anchor) / 86400000) };
   }
+  var ap = ageParts(BIRTH, today);
+  var ageText = ap.months > 0
+    ? ap.months + '个月' + (ap.days > 0 ? ap.days + '天' : '')
+    : Math.max(0, ap.days) + '天';
   var ageEl = document.getElementById('age-now');
   if (ageEl) ageEl.textContent = ageText;
   var ageDays = document.getElementById('age-days');
@@ -972,18 +1029,22 @@
   if (factAge) factAge.textContent = ageText;
   var factHome = document.getElementById('fact-home');
   if (factHome && daysHome > 0) factHome.textContent = '第 ' + daysHome + ' 天';
+  var tlAgeNote = document.getElementById('tl-age-note');
+  if (tlAgeNote && daysOld > 0) tlAgeNote.textContent = '到今天，派派 ' + ageText + '了，出生第 ' + daysOld + ' 天，来到家里第 ' + daysHome + ' 天。';
+  var tlTodayDate = document.getElementById('tl-today-date');
+  if (tlTodayDate) tlTodayDate.textContent = today.getFullYear() + '年' + (today.getMonth() + 1) + '月' + today.getDate() + '日 · 今天';
 
   // ---------- 照片数据 ----------
   // sortTime：排序用的拍摄时间；没记录日期的两张为 null，永远排在最前面（保持原来的顺序），
   // 有日期的（过山车 + 新上传）按拍摄日期从早到晚排在后面。
   var builtinPhotos = [
-    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-0cbc1748a81d.jpg', title:'特写', dateLabel:'日期未记录', kind:'真实照片', kindClass:'', sortTime:null,
+    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-e640ba509b66.webp', title:'特写', dateLabel:'日期未记录', kind:'真实照片', kindClass:'', sortTime:null,
       desc:'派派的头像就是照着这张照片画的——圆脸、大眼睛、粉鼻头。',
       sub:'派派头像的原型照片', alt:'金渐层小猫正脸特写，白底，圆脸大眼睛直视镜头' },
-    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-bcd64a0b9d9a.jpg', title:'书桌前全身照', dateLabel:'日期未记录', kind:'真实照片', kindClass:'', sortTime:null,
+    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7b5fae5e83c0.webp', title:'书桌前全身照', dateLabel:'日期未记录', kind:'真实照片', kindClass:'', sortTime:null,
       desc:'端坐在书桌上，旁边就是键盘，仰头望着上方。派派的四个表情包贴纸也是照着这张做的。',
       sub:'坐在书桌上，旁边就是键盘', alt:'金渐层小猫端坐在书桌上，旁边是键盘，仰头望着上方' },
-    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-5cce64bd5997.jpg', title:'坐过山车', dateLabel:'2026年11月8日', kind:'AI 画作', kindClass:'ai', sortTime:new Date(2026, 10, 8).getTime(),
+    { src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-bd0e5c068ba8.webp', title:'坐过山车', dateLabel:'2026年11月8日', kind:'AI 画作', kindClass:'ai', sortTime:new Date(2026, 10, 8).getTime(),
       desc:'坐在黄色的小车厢里，双爪举得高高的，像在喊「冲呀」。',
       sub:'2026年11月8日 · 双爪举高高', alt:'金渐层小猫坐在黄色的过山车车厢里，双爪高高举起' }
   ];
@@ -1136,11 +1197,9 @@
     }
     window.scrollTo(0, 0);
     if (name === 'story') {
-      // 成长线动画只在第一次进入时播放，之后直接是完成状态，避免反复进出卡顿
-      if (storySeen) showTimelineDone();
-      else { storySeen = true; playTimeline(); }
-    } else {
-      clearTlTimers();
+      // 成长线跟滚动走：进页先按当前滚动位置算一次，之后滚动时持续更新
+      storySeen = true;
+      requestAnimationFrame(updateTimeline);
     }
     if (name === 'flash') holoOnShow();
   }
@@ -1544,49 +1603,51 @@
     });
   }
 
-  // ---------- 成长线：线往前伸展，节点依次浮现，页面跟着当前节点滚动 ----------
+  // ---------- 成长线：滚动驱动——页面滚到哪，线就长到哪，节点依次亮起 ----------
   var timeline = document.getElementById('timeline');
   var tlProgress = document.getElementById('tl-progress');
-  var tlTimers = [];
+  var tlTimers = [];   // 兼容旧引用，现已不用定时器
   function clearTlTimers(){
     for (var i = 0; i < tlTimers.length; i++) clearTimeout(tlTimers[i]);
     tlTimers = [];
   }
   function showTimelineDone(){
     if (!timeline) return;
-    clearTlTimers();
     timeline.classList.add('done');
     var items = timeline.querySelectorAll('li');
     for (var i = 0; i < items.length; i++) items[i].classList.add('lit');
     if (tlProgress) tlProgress.style.height = 'calc(100% - 16px)';
   }
-  function playTimeline(){
+  // 节点进入视口下部（78% 处）就算「滚到」：亮起，并把进度线伸到该节点
+  function updateTimeline(){
     if (!timeline) return;
-    clearTlTimers();
     if (reduceMotion) { showTimelineDone(); return; }
     timeline.classList.remove('done');
     var items = timeline.querySelectorAll('li');
-    for (var i = 0; i < items.length; i++) items[i].classList.remove('lit');
-    if (tlProgress) tlProgress.style.height = '0px';
-    var delays = [200, 650, 1100, 1550, 2000];
-    items.forEach(function(li, i){
-      tlTimers.push(setTimeout(function(){
-        li.classList.add('lit');
-        if (tlProgress) tlProgress.style.height = (li.offsetTop + 6) + 'px';
-        // 页面跟着滑，让正在生长的节点一直留在视野里
-        var rect = li.getBoundingClientRect();
-        var target = window.scrollY + rect.top - window.innerHeight * 0.36;
-        window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
-      }, delays[i] || (200 + i * 450)));
+    var trigger = window.innerHeight * 0.78;
+    var reach = 0;
+    items.forEach(function(li){
+      var lit = li.getBoundingClientRect().top < trigger;
+      li.classList.toggle('lit', lit);
+      if (lit) reach = li.offsetTop + 6;
     });
+    if (tlProgress) tlProgress.style.height = reach + 'px';
   }
+  var tlTicking = false;
+  function onTlScroll(){
+    if (document.body.getAttribute('data-page') !== 'story' || tlTicking) return;
+    tlTicking = true;
+    requestAnimationFrame(function(){ tlTicking = false; updateTimeline(); });
+  }
+  window.addEventListener('scroll', onTlScroll, { passive: true });
+  window.addEventListener('resize', onTlScroll);
 
   // ---------- 闪卡：真 3D 拖动旋转 + 抽卡彩带 + 塔罗通用卡背 ----------
   var FLASH_CARDS = [
-    { title:'特写', no:'No.01', stars:5, kind:'真实照片', ai:false, date:'日期未记录', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-0cbc1748a81d.jpg', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7635c744d3b9.jpg', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7f3cb6377e61.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-cd0d02a5f4e0.webp', srcB:null, alt:'金渐层小猫正脸特写，白底，圆脸大眼睛直视镜头', pos:'center 32%', brief:'圆脸 · 大眼睛 · 粉鼻头', desc:'派派的头像就是照着这张照片画的——圆脸、大眼睛、粉鼻头。' },
-    { title:'书桌前全身照', no:'No.02', stars:4, kind:'真实照片', ai:false, date:'日期未记录', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-bcd64a0b9d9a.jpg', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-2b041f1564c2.jpg', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-79b99d064725.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-3f5aabf619ee.webp', srcB:null, alt:'金渐层小猫端坐在书桌上，旁边是键盘，仰头望着上方', pos:'center 32%', brief:'坐在书桌上，仰头望着上方', desc:'端坐在书桌上，旁边就是键盘，仰头望着上方。派派的四个表情包贴纸也是照着这张做的。' },
-    { title:'坐过山车', no:'No.03', stars:2, kind:'AI 画作', ai:true, date:'2026年11月8日', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-5cce64bd5997.jpg', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-aad5d898fa8c.jpg', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-c26f8504a5a6.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-9f1bc1bd10ee.webp', srcB:null, alt:'金渐层小猫坐在黄色的过山车车厢里，双爪高高举起', pos:'center 32%', brief:'双爪举高高，像在喊「冲呀」', desc:'坐在黄色的小车厢里，双爪举得高高的，像在喊「冲呀」。' },
-    { title:'正面端坐', no:'No.04', stars:4, kind:'AI 画作', ai:true, date:'2026年11月13日', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b17fc4617618.jpg', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-8beabacc7b94.jpg', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-8d57db95ee19.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-ff094ff5e3f4.webp', srcB:null, alt:'派派正面端坐的全身照：金渐层小猫端坐在书桌上，正对镜头', pos:'center 22%', brief:'端端正正坐着，正对镜头', desc:'档案信封上的封面照就是这张：端端正正坐着，正对镜头。' }
+    { title:'特写', no:'No.01', stars:5, kind:'真实照片', ai:false, date:'日期未记录', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-e640ba509b66.webp', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-36e59fc9f241.webp', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-3fbe7c13eb98.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-cd0d02a5f4e0.webp', srcB:null, alt:'金渐层小猫正脸特写，白底，圆脸大眼睛直视镜头', pos:'center 32%', brief:'圆脸 · 大眼睛 · 粉鼻头', desc:'派派的头像就是照着这张照片画的——圆脸、大眼睛、粉鼻头。' },
+    { title:'书桌前全身照', no:'No.02', stars:4, kind:'真实照片', ai:false, date:'日期未记录', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-7b5fae5e83c0.webp', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b137bba291e7.webp', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-c36bd3dc2cd7.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b24db2651d31.webp', srcB:null, alt:'金渐层小猫端坐在书桌上，旁边是键盘，仰头望着上方', pos:'center 32%', brief:'坐在书桌上，仰头望着上方', desc:'端坐在书桌上，旁边就是键盘，仰头望着上方。派派的四个表情包贴纸也是照着这张做的。' },
+    { title:'坐过山车', no:'No.03', stars:2, kind:'AI 画作', ai:true, date:'2026年11月8日', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-bd0e5c068ba8.webp', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-9a0253456fb0.webp', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-81405efaff1b.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-9f1bc1bd10ee.webp', srcB:null, alt:'金渐层小猫坐在黄色的过山车车厢里，双爪高高举起', pos:'center 32%', brief:'双爪举高高，像在喊「冲呀」', desc:'坐在黄色的小车厢里，双爪举得高高的，像在喊「冲呀」。' },
+    { title:'正面端坐', no:'No.04', stars:4, kind:'AI 画作', ai:true, date:'2026年11月13日', src:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-b4b6a9923db1.webp', bg:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-c86895fade82.webp', cut:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-abef20958b15.webp', line:'https://cdn.jsdelivr.net/gh/xuanxuanpaipai/xuanxuanpaipai.github.io@main/assets/slim-ff094ff5e3f4.webp', srcB:null, alt:'派派正面端坐的全身照：金渐层小猫端坐在书桌上，正对镜头', pos:'center 22%', brief:'端端正正坐着，正对镜头', desc:'档案信封上的封面照就是这张：端端正正坐着，正对镜头。' }
   ];
   var tarotScene = document.getElementById('tarot-scene');
   var tarotCard = document.getElementById('tarot-card');
